@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Rede - MEO FiberGateway</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #1e293b; margin: 0; padding: 24px; }
+        .container { max-width: 850px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        h1 { margin-top: 0; font-size: 1.5rem; color: #007a78; }
+        .actions { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .btn { background: #007a78; color: #fff; text-decoration: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
+        .btn:hover { background: #005f5d; }
+        .btn-sec { background: #e2e8f0; color: #1e293b; }
+        .btn-sec:hover { background: #cbd5e1; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; font-size: 0.85rem; text-transform: uppercase; color: #64748b; }
+        .badge { padding: 4px 8px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; }
+        .ok { background: #dcfce7; color: #166534; }
+        .warn { background: #fef3c7; color: #92400e; }
+        .form-row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+        input, select { padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestão de Rede Local (MEO FiberGateway)</h1>
+        <p>Acesso rápido aos equipamentos identificados na sua rede.</p>
+        
+        <div class="actions">
+            <a href="http://192.168.1.254" target="_blank" class="btn">Abrir Router Principal (192.168.1.254)</a>
+            <a href="http://192.168.1.253" target="_blank" class="btn btn-sec">Abrir Extensor / Equipamento (192.168.1.253)</a>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>IP Local</th>
+                    <th>Nome / Identificação</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody id="deviceList">
+                <tr>
+                    <td><strong>192.168.1.254</strong></td>
+                    <td>MEO FiberGateway</td>
+                    <td>Router Principal</td>
+                    <td><span class="badge ok">Conhecido</span></td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>192.168.1.253</strong></td>
+                    <td>Repetidor / Box MEO</td>
+                    <td>Infraestrutura</td>
+                    <td><span class="badge ok">Conhecido</span></td>
+                    <td>-</td>
+                </tr>
+                <tr>
+                    <td><strong>192.168.1.88</strong></td>
+                    <td>DESKTOP-FSK7C12</td>
+                    <td>PC Windows</td>
+                    <td><span class="badge warn">Verificar</span></td>
+                    <td><button class="btn-sec" style="padding:4px 8px;border-radius:4px;border:none;cursor:pointer;" onclick="marcarConhecido(this)">Validar</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="form-row">
+            <input type="text" id="ipInput" placeholder="Ex: 192.168.1.90">
+            <input type="text" id="nameInput" placeholder="Nome do dispositivo">
+            <select id="statusInput">
+                <option value="ok">Conhecido</option>
+                <option value="warn">Verificar</option>
+            </select>
+            <button class="btn" onclick="adicionarDispositivo()">Adicionar à Lista</button>
+        </div>
+    </div>
+
+    <script>
+        function marcarConhecido(btn) {
+            const row = btn.closest('tr');
+            const badge = row.querySelector('.badge');
+            badge.className = 'badge ok';
+            badge.textContent = 'Conhecido';
+            btn.remove();
+        }
+
+        function adicionarDispositivo() {
+            const ip = document.getElementById('ipInput').value.trim();
+            const name = document.getElementById('nameInput').value.trim();
+            const status = document.getElementById('statusInput').value;
+            if (!ip || !name) return;
+
+            const tbody = document.getElementById('deviceList');
+            const tr = document.createElement('tr');
+            const badgeClass = status === 'ok' ? 'ok' : 'warn';
+            const badgeText = status === 'ok' ? 'Conhecido' : 'Verificar';
+            const actionBtn = status === 'warn' ? '<button class="btn-sec" style="padding:4px 8px;border-radius:4px;border:none;cursor:pointer;" onclick="marcarConhecido(this)">Validar</button>' : '-';
+
+            tr.innerHTML = `<td><strong>${ip}</strong></td><td>${name}</td><td>Dispositivo</td><td><span class="badge ${badgeClass}">${badgeText}</span></td><td>${actionBtn}</td>`;
+            tbody.appendChild(tr);
+
+            document.getElementById('ipInput').value = '';
+            document.getElementById('nameInput').value = '';
+        }
+    </script>
+</body>
+</html>
